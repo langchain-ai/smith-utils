@@ -1255,7 +1255,14 @@ install_langsmith() {
         log INFO "KEDA not installed, disabling KEDA integration for operator"
         helm_cmd+=" --set operator.kedaEnabled=false"
     fi
-    
+
+    # Chart 0.18.x defaults insights/polly to enabled=true and then requires an
+    # encryptionKey for each, so a plain -l install fails validation. Explicitly
+    # disable any product that wasn't requested (same as install_langsmith_deployment).
+    [ "$INSTALL_AB" = true ]       || helm_cmd+=" --set fleet.enabled=false"
+    [ "$INSTALL_INSIGHTS" = true ] || helm_cmd+=" --set insights.enabled=false"
+    [ "$INSTALL_POLLY" = true ]    || helm_cmd+=" --set polly.enabled=false"
+
     # Add debug flag if enabled
     if [ "$DEBUG" = true ]; then
         helm_cmd+=" --debug"
