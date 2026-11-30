@@ -1684,6 +1684,16 @@ install_langsmith_deployment() {
         [ "$INSTALL_AB" = true ]       || helm_cmd+=" --set fleet.enabled=false"
         [ "$INSTALL_INSIGHTS" = true ] || helm_cmd+=" --set insights.enabled=false"
         [ "$INSTALL_POLLY" = true ]    || helm_cmd+=" --set polly.enabled=false"
+    # fleetToolServer/fleetTriggerServer also default to enabled=true on 0.18.x; the
+    # tool server gets OOMKilled at config.yaml's 512Mi cap and blocks helm --wait.
+    if [ "$INSTALL_AB" != true ]; then
+        helm_cmd+=" --set fleetToolServer.enabled=false"
+        helm_cmd+=" --set fleetTriggerServer.enabled=false"
+    fi
+    if [ "$INSTALL_AB" != true ]; then
+            helm_cmd+=" --set fleetToolServer.enabled=false"
+            helm_cmd+=" --set fleetTriggerServer.enabled=false"
+        fi
 
         if [ "$DEBUG" = true ]; then
             helm_cmd+=" --debug"
